@@ -90,9 +90,6 @@
     </dl>
   </details>
 
-  <h2>Foundational publications</h2>
-  <div class="found"><ol class="list" id="foundational"></ol></div>
-
   <h2 id="all">All publications</h2>
   <div class="filters" role="search">
     <label class="sr" for="q">Search publications</label>
@@ -109,6 +106,9 @@
     <button class="btn" id="dl" type="button">Download list (CSV)</button>
     <button class="btn" id="reset" type="button">Clear filters</button></p>
   <div id="list"></div>
+
+  <h2 id="foundational-heading">Foundational publications</h2>
+  <div class="found"><ol class="list" id="foundational"></ol></div>
 
   <div class="contact">
     <b>Published a paper with ArcticGRO data?</b> Email
@@ -249,8 +249,10 @@ function filtered() {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   let r = main.filter(p => state.types.has(p.type) && p.year >= state.from && p.year <= state.to &&
     (!state.oa || p.oa_url) && words.every(w => p.hay.includes(w)));
-  if (state.sort === 'new') r.sort((a, b) => b.year - a.year || a.i - b.i);
-  if (state.sort === 'old') r.sort((a, b) => a.year - b.year || a.i - b.i);
+  // within a year: Primary first, then Secondary, then Tertiary
+  const rank = p => { const k = TYPES.indexOf(p.type); return k < 0 ? TYPES.length : k; };
+  if (state.sort === 'new') r.sort((a, b) => b.year - a.year || rank(a) - rank(b) || a.i - b.i);
+  if (state.sort === 'old') r.sort((a, b) => a.year - b.year || rank(a) - rank(b) || a.i - b.i);
   if (state.sort === 'cited') r.sort((a, b) => (b.cited_by || 0) - (a.cited_by || 0));
   return { r, words };
 }
